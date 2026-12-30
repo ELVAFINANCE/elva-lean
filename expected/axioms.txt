@@ -1,0 +1,12 @@
+'Elva.no_double_settlement' depends on axioms: [propext, Quot.sound]
+'Elva.no_transaction_replay' depends on axioms: [propext, Quot.sound]
+'Elva.exact_payment_amount' depends on axioms: [propext, Quot.sound]
+'Elva.correct_recipient' depends on axioms: [propext, Quot.sound]
+'Elva.expired_order_rejected' depends on axioms: [propext, Quot.sound]
+'Elva.settlement_requires_finality' depends on axioms: [propext, Quot.sound]
+'Elva.settled_only_in_time' depends on axioms: [propext, Quot.sound]
+'Elva.expiry_second_rejected' depends on axioms: [propext, Quot.sound]
+'Elva.late_submission_never_covers' does not depend on any axioms
+'Elva.settlement_window_is_a_limit' depends on axioms: [propext, Quot.sound]
+'Elva.check_time_is_irrelevant' depends on axioms: [propext, Quot.sound]
+'Elva.timely_payment_settles' depends on axioms: [propext, Quot.sound]
