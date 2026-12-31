@@ -1,10 +1,38 @@
 # Elva Lean
 
-A small [Lean 4](https://lean-lang.org) model of one decision: does this Solana payment settle this merchant order? Twelve theorems about it are proved.
+<p><img src="img/hero.png" alt="Is this order paid? Two models, twenty theorems, 11,218 test cases, no skipped proofs." width="100%"></p>
 
-> **What this is not.** The proofs are about the model in `Elva.lean`. They don't prove Elva's server, Redis, Solana or any wallet. They don't replace an audit.
+Small [Lean 4](https://lean-lang.org) models of two steps in a payment. Twenty theorems about them are proved.
 
-## The rules
+- **`Reader.lean`** What does this Solana transaction pay, and to whom?
+- **`Elva.lean`** Does this payment settle this merchant order?
+
+[Proof Explorer](https://www.elva.finance/proofs.html) · [Elva SDK](https://github.com/ELVAFINANCE/elva-sdk) · [Guides](https://github.com/ELVAFINANCE/elva-docs)
+
+> **What this is not.** The proofs are about these models. They don't prove Elva's SDK or server, Redis, Solana or any wallet. They don't replace an audit.
+
+## Reading a transaction
+
+<p><img src="img/reader.png" alt="A plain Solana transfer of 150 bytes. Every byte belongs to a part: header, accounts, block hash and the step that pays 0.01 SOL." width="100%"></p>
+
+A wallet signs bytes, not words. So the first question is what those bytes say.
+
+| Theorem | What it says |
+| --- | --- |
+| `every_byte_accounted_for` | What was read, written down again, is every byte. Nothing can be hidden |
+| `one_form_only` | Two different messages are never read as the same one |
+| `one_transfer_only` | Exactly one step moves money. All others only set the fee |
+| `amount_is_in_the_bytes` | The amount is the eight bytes after the four that say "transfer" |
+| `only_the_sender_signs` | One signature is needed, from the wallet that pays |
+| `priority_fee_is_limited` | The priority fee is never above the limit |
+| `plain_payment_accepted` | A plain payment between two different wallets is read correctly |
+| `shortest_length_only` | A length has one valid form. The others need this |
+
+Before version 0.7.1 the SDK accepted some malformed messages. The first theorem doesn't hold for such a reader.
+
+## Settling an order
+
+<p><img src="img/rules.png" alt="One settlement per order, one order per payment, exact amount, correct recipient, in time, final." width="100%"></p>
 
 A payment settles an order only if all of this is true:
 
@@ -14,6 +42,8 @@ A payment settles an order only if all of this is true:
 4. The recipient is the wallet of the order.
 5. The payment is in time.
 6. The payment succeeded and is final.
+
+<p><img src="img/time.png" alt="A payment before the expiry second counts. After it, a payment counts only if the server accepted the same signed transaction before expiry, less than 180 seconds earlier." width="100%"></p>
 
 **In time** means that the payment was made before the expiry second begins. Or the server accepted exactly this signed transaction before the expiry second, and the payment was made less than 180 seconds after that.
 
@@ -32,7 +62,13 @@ A payment settles an order only if all of this is true:
 | `check_time_is_irrelevant` | With a block time, the moment of checking doesn't matter |
 | `timely_payment_settles` | A correct payment in time is accepted |
 
-They rest on `propext` and `Quot.sound` only, which belong to Lean's standard logic.
+All twenty rest on `propext` and `Quot.sound` only, which belong to Lean's standard logic.
+
+## Look at them
+
+The [Proof Explorer](https://www.elva.finance/proofs.html) shows each rule with its Lean source and what was tested in the code.
+
+<p><a href="https://www.elva.finance/proofs.html"><img src="img/explorer.webp" alt="The Proof Explorer on Elva’s website: six of six rules proved in the model, six of six passed in tests of the code." width="100%"></a></p>
 
 ## Check the proofs
 
@@ -45,9 +81,11 @@ cd elva-lean
 bash check.sh
 ```
 
-It builds the model with warnings treated as errors. Then it compares the axioms and the decisions of the model with the files in `expected/`.
+It builds both models with warnings treated as errors. Then it compares their axioms and decisions with the files in `expected/`.
 
 ## Test your own code against the model
+
+<p><img src="img/compare.png" alt="The model and Elva’s payment code answer the same 4,224 cases without a difference." width="100%"></p>
 
 `expected/cases.jsonl` holds 4,224 cases with the decision of the model. Each line is a list:
 
@@ -65,7 +103,9 @@ node examples/check.mjs
 
 This example isn't the code of Elva's server, which isn't public. Elva runs the same cases against that code in its own tests. You can't repeat that part from this repository.
 
-## What the model assumes
+`expected/reader-cases.jsonl` holds 6,994 messages, most of them damaged in one place, with what the reader model makes of them. The [Elva SDK](https://github.com/ELVAFINANCE/elva-sdk) is public, so you can repeat this comparison: run `npm ci` and `npm test` there.
+
+## What the model of settling assumes
 
 - One ledger that only grows, and one change at a time.
 - Order numbers are unique.

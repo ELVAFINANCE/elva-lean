@@ -1,5 +1,8 @@
 name = "elva-lean"
-defaultTargets = ["Elva"]
+defaultTargets = ["Elva", "Reader"]
 
 [[lean_lib]]
 name = "Elva"
+
+[[lean_lib]]
+name = "Reader"

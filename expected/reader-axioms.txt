@@ -1,0 +1,8 @@
+'Elva.Reader.shortest_length_only' depends on axioms: [propext, Quot.sound]
+'Elva.Reader.every_byte_accounted_for' depends on axioms: [propext, Quot.sound]
+'Elva.Reader.one_form_only' depends on axioms: [propext, Quot.sound]
+'Elva.Reader.one_transfer_only' depends on axioms: [propext, Quot.sound]
+'Elva.Reader.amount_is_in_the_bytes' depends on axioms: [propext, Quot.sound]
+'Elva.Reader.only_the_sender_signs' depends on axioms: [propext, Quot.sound]
+'Elva.Reader.priority_fee_is_limited' depends on axioms: [propext, Quot.sound]
+'Elva.Reader.plain_payment_accepted' depends on axioms: [propext, Quot.sound]
