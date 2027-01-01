@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The official release, checked against a fixed hash. Keep it in step with lean-toolchain.
       - name: Install Lean 4.19.0
         run: |
