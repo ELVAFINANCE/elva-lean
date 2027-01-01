@@ -1,0 +1,6 @@
+'Elva.Transcript.every_byte_shown' depends on axioms: [propext, Quot.sound]
+'Elva.Transcript.every_byte_once' depends on axioms: [propext, Quot.sound]
+'Elva.Transcript.every_step_shown' depends on axioms: [propext, Quot.sound]
+'Elva.Transcript.no_two_look_the_same' depends on axioms: [propext, Quot.sound]
+'Elva.Transcript.every_account_listed' depends on axioms: [propext, Quot.sound]
+'Elva.Transcript.every_sound_message_read' depends on axioms: [propext, Quot.sound]

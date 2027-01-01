@@ -1,10 +1,11 @@
 # Elva Lean
 
-<p><img src="img/hero.png" alt="Is this order paid? Two models, twenty theorems, 11,218 test cases, no skipped proofs." width="100%"></p>
+<p><img src="img/hero.png" alt="Is this order paid? Three models, 26 theorems, 15,678 test cases, no skipped proofs." width="100%"></p>
 
-Small [Lean 4](https://lean-lang.org) models of two steps in a payment. Twenty theorems about them are proved.
+Small [Lean 4](https://lean-lang.org) models of how Elva reads and settles a payment. 26 theorems about them are proved.
 
 - **`Reader.lean`** What does this Solana transaction pay, and to whom?
+- **`Transcript.lean`** What does any other Solana transaction consist of?
 - **`Elva.lean`** Does this payment settle this merchant order?
 
 [Proof Explorer](https://www.elva.finance/proofs.html) · [Elva SDK](https://github.com/ELVAFINANCE/elva-sdk) · [Guides](https://github.com/ELVAFINANCE/elva-docs)
@@ -29,6 +30,23 @@ A wallet signs bytes, not words. So the first question is what those bytes say.
 | `shortest_length_only` | A length has one valid form. The others need this |
 
 Before version 0.7.1 the SDK accepted some malformed messages. The first theorem doesn't hold for such a reader.
+
+## Any other transaction
+
+[Transaction check](https://www.elva.finance/inspect.html) explains swaps, airdrops and everything else before you sign. `Transcript.lean` describes how it splits a message: legacy, version 0 with lookup tables, and version 1.
+
+| Theorem | What it says |
+| --- | --- |
+| `every_byte_shown` | The parts, one after the other, are the whole message |
+| `every_byte_once` | Each byte is in one part, and in no other |
+| `every_step_shown` | As many steps are shown as the message says it has |
+| `every_account_listed` | A step can't name an account that isn't listed |
+| `no_two_look_the_same` | Two different messages never have the same parts |
+| `every_sound_message_read` | Whatever fits the format, as the model describes it, is read |
+
+The last one matters as much as the others. A reader that refuses everything would keep the first five.
+
+These theorems say what the bytes are. What a program does with them isn't covered.
 
 ## Settling an order
 
@@ -62,7 +80,7 @@ A payment settles an order only if all of this is true:
 | `check_time_is_irrelevant` | With a block time, the moment of checking doesn't matter |
 | `timely_payment_settles` | A correct payment in time is accepted |
 
-All twenty rest on `propext` and `Quot.sound` only, which belong to Lean's standard logic.
+All 26 rest on `propext` and `Quot.sound` only, which belong to Lean's standard logic.
 
 ## Look at them
 
@@ -81,7 +99,7 @@ cd elva-lean
 bash check.sh
 ```
 
-It builds both models with warnings treated as errors. Then it compares their axioms and decisions with the files in `expected/`.
+It builds all models with warnings treated as errors. Then it compares their axioms and decisions with the files in `expected/`.
 
 ## Test your own code against the model
 
@@ -104,6 +122,8 @@ node examples/check.mjs
 This example isn't the code of Elva's server, which isn't public. Elva runs the same cases against that code in its own tests. You can't repeat that part from this repository.
 
 `expected/reader-cases.jsonl` holds 6,994 messages, most of them damaged in one place, with what the reader model makes of them. The [Elva SDK](https://github.com/ELVAFINANCE/elva-sdk) is public, so you can repeat this comparison: run `npm ci` and `npm test` there.
+
+`expected/transcript-cases.jsonl` holds 4,460 more, in all three formats, with the lengths of their parts. The website's code is compared with them in its own tests, which aren't public.
 
 ## What the model of settling assumes
 

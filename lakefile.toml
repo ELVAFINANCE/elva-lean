@@ -1,8 +1,11 @@
 name = "elva-lean"
-defaultTargets = ["Elva", "Reader"]
+defaultTargets = ["Elva", "Reader", "Transcript"]
 
 [[lean_lib]]
 name = "Elva"
 
 [[lean_lib]]
 name = "Reader"
+
+[[lean_lib]]
+name = "Transcript"
